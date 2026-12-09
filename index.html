@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Die Papierenigma – Kryptologie Modul 4</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #cbd5e1;
+      --border-strong: #64748b;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #dbeafe;
+      --fwd: #0284c7;
+      --fwd-soft: #e0f2fe;
+      --bwd: #ea580c;
+      --bwd-soft: #ffedd5;
+      --ref: #7c3aed;
+      --success: #15803d;
+      --warning-bg: #fef3c7;
+      --warning-text: #92400e;
+      --radius: 12px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    /* Kopfbereich */
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #ffffff;
+      padding: 16px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      letter-spacing: -0.01em;
+    }
+
+    header p {
+      margin: 2px 0 0;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-header {
+      background: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.3);
+      padding: 8px 14px;
+      font-size: 0.9rem;
+    }
+
+    .btn-header:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.28);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+      padding: 7px 12px;
+      font-size: 0.85rem;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-soft);
+      border-color: var(--border-strong);
+    }
+
+    .btn-preset {
+      background: var(--primary-soft);
+      color: var(--primary-hover);
+      border-color: #93c5fd;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      font-family: var(--font-mono);
+    }
+
+    .btn-preset:hover {
+      background: #bfdbfe;
+    }
+
+    /* Hauptcontainer */
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-title {
+      margin: 0 0 10px;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      font-weight: 800;
+    }
+
+    /* Obere Einstellungs-Karten */
+    .top-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 1120px) {
+      .top-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .rotors-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .rotors-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .rotor-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .rotor-card-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .rotor-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    select {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 6px 8px;
+      border-radius: 7px;
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    select:focus {
+      outline: 2px solid var(--primary);
+      border-color: var(--primary);
+    }
+
+    .arrow-btn {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      background: #e2e8f0;
+      color: var(--text);
+      border: 1px solid #94a3b8;
+      border-radius: 7px;
+      font-size: 0.9rem;
+    }
+
+    .arrow-btn:hover {
+      background: #cbd5e1;
+    }
+
+    .key-status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .key-pill {
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 5px 12px;
+      border-radius: 7px;
+    }
+
+    .warning-box {
+      margin-top: 8px;
+      padding: 7px 10px;
+      background: var(--warning-bg);
+      color: var(--warning-text);
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .presets-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mode-toggle {
+      display: flex;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .mode-option {
+      flex: 1;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 6px;
+    }
+
+    .mode-option.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .hint-text {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      margin: 8px 0 0;
+    }
+
+    /* Hauptbereich: Links Papierenigma SVG, Rechts Tastatur & Protokoll */
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(320px, 0.85fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 1120px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Signal-Statusleiste */
+    .signal-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .signal-badges {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.08rem;
+    }
+
+    .char-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+    }
+
+    .char-box.in {
+      background: var(--fwd-soft);
+      color: var(--fwd);
+      border: 2px solid var(--fwd);
+    }
+
+    .char-box.out {
+      background: var(--bwd-soft);
+      color: var(--bwd);
+      border: 2px solid var(--bwd);
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .legend-swatch {
+      width: 24px;
+      height: 4px;
+      border-radius: 2px;
+    }
+
+    /* SVG Container */
+    .svg-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+    }
+
+    #enigmaSvg {
+      display: block;
+      width: 100%;
+      min-width: 680px;
+      height: auto;
+      min-height: 620px;
+      user-select: none;
+    }
+
+    .svg-letter-btn {
+      cursor: pointer;
+    }
+
+    .svg-letter-btn:hover rect {
+      fill: #dbeafe;
+      stroke: #1d4ed8;
+    }
+
+    .trace-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 44px;
+    }
+
+    /* Rechte Spalte: Buchstabentastatur + Protokoll */
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .alpha-keyboard {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .kbd-key {
+      height: 40px;
+      background: var(--surface-soft);
+      border: 1.5px solid #94a3b8;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .kbd-key:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .kbd-key.last-in {
+      background: var(--fwd);
+      border-color: var(--fwd);
+      color: #ffffff;
+    }
+
+    .kbd-key.last-out {
+      background: var(--bwd);
+      border-color: var(--bwd);
+      color: #ffffff;
+    }
+
+    .log-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .log-box {
+      min-height: 74px;
+      max-height: 140px;
+      overflow-y: auto;
+      border-radius: 8px;
+      padding: 10px;
+      font-family: var(--font-mono);
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      word-break: break-all;
+      border: 1px solid var(--border);
+    }
+
+    .log-box.input {
+      background: #f0f9ff;
+      border-color: #7dd3fc;
+      color: #075985;
+    }
+
+    .log-box.output {
+      background: #fff7ed;
+      border-color: #fdba74;
+      color: #9a3412;
+    }
+
+    .log-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .status-toast {
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--success);
+      min-height: 1.2em;
+      margin-top: 6px;
+    }
+
+    .didactic-note {
+      background: var(--surface-soft);
+      border-left: 4px solid var(--primary);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    /* Hilfe-Dialog */
+    dialog {
+      border: none;
+      border-radius: 14px;
+      padding: 0;
+      max-width: 640px;
+      width: 92%;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.28);
+      color: var(--text);
+    }
+
+    dialog::backdrop {
+      background: rgba(15, 23, 42, 0.55);
+    }
+
+    .dialog-head {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .dialog-head h2 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    .dialog-body {
+      padding: 18px;
+      font-size: 0.94rem;
+    }
+
+    .dialog-body ol {
+      padding-left: 20px;
+      margin: 0;
+    }
+
+    .dialog-body li {
+      margin-bottom: 10px;
+    }
+
+    .dialog-foot {
+      padding: 12px 18px;
+      background: var(--surface-soft);
+      border-top: 1px solid var(--border);
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <h1>Die Papierenigma</h1>
+      <p>Informatik Klasse 6 &bull; Kryptologie Modul 4 &bull; Interaktive Simulation</p>
+    </div>
+    <button type="button" class="btn btn-header" id="openHelpBtn">Bedienungsanleitung</button>
+  </header>
+
+  <main class="container">
+    <!-- Obere Einstellungs-Leiste -->
+    <section class="card top-grid" aria-label="Tagesschlüssel und Einstellungen">
+      <!-- 1. Walzen und Positionen -->
+      <div>
+        <h2 class="section-title">1. Walzen &amp; Positionen einstellen</h2>
+        <div class="rotors-row">
+          <!-- Pos. 1 -->
+          <div class="rotor-card">
+            <label class="rotor-card-label" for="rotorSelect0">Position 1 (links)</label>
+            <div class="rotor-controls">
+              <select id="rotorSelect0" aria-label="Walze auf Position 1">
+                <option value="A">A</option>
+                <option value="B" selected>B</option>
+                <option value="C">C</option>
+                <option value="D">D</option>
+                <option value="E">E</option>
+              </select>
+              <button type="button" class="btn arrow-btn" data-slot="0" data-dir="1" title="Streifen 1 Feld nach oben schieben">&#9650;</button>
+              <select id="posSelect0" aria-label="Position auf Walze 1"></select>
+              <button type="button" class="btn arrow-btn" data-slot="0" data-dir="-1" title="Streifen 1 Feld nach unten schieben">&#9660;</button>
+            </div>
+          </div>
+
+          <!-- Pos. 2 -->
+          <div class="rotor-card">
+            <label class="rotor-card-label" for="rotorSelect1">Position 2 (Mitte)</label>
+            <div class="rotor-controls">
+              <select id="rotorSelect1" aria-label="Walze auf Position 2">
+                <option value="A" selected>A</option>
+                <option value="B">B</option>
+                <option value="C">C</option>
+                <option value="D">D</option>
+                <option value="E">E</option>
+              </select>
+              <button type="button" class="btn arrow-btn" data-slot="1" data-dir="1" title="Streifen 1 Feld nach oben schieben">&#9650;</button>
+              <select id="posSelect1" aria-label="Position auf Walze 2"></select>
+              <button type="button" class="btn arrow-btn" data-slot="1" data-dir="-1" title="Streifen 1 Feld nach unten schieben">&#9660;</button>
+            </div>
+          </div>
+
+          <!-- Pos. 3 -->
+          <div class="rotor-card">
+            <label class="rotor-card-label" for="rotorSelect2">Position 3 (rechts)</label>
+            <div class="rotor-controls">
+              <select id="rotorSelect2" aria-label="Walze auf Position 3">
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="C">C</option>
+                <option value="D">D</option>
+                <option value="E" selected>E</option>
+              </select>
+              <button type="button" class="btn arrow-btn" data-slot="2" data-dir="1" title="Streifen 1 Feld nach oben schieben">&#9650;</button>
+              <select id="posSelect2" aria-label="Position auf Walze 3"></select>
+              <button type="button" class="btn arrow-btn" data-slot="2" data-dir="-1" title="Streifen 1 Feld nach unten schieben">&#9660;</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="key-status-bar">
+          <span class="key-pill" id="currentKeyBadge">Aktuelle Stellung: B5 A3 E7</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary" id="saveStartKeyBtn" title="Speichert die aktuelle Stellung als Startschlüssel">
+              Als Startschlüssel merken
+            </button>
+            <button type="button" class="btn btn-secondary" id="resetStartKeyBtn" title="Setzt alle Walzen auf den gemerkten Startschlüssel zurück">
+              &#8634; Reset (<span id="savedKeyText">B5 A3 E7</span>)
+            </button>
+          </div>
+        </div>
+
+        <div class="warning-box" id="duplicateWarning">
+          Hinweis: Eine Walze wurde doppelt gewählt. Auf dem Bastelbogen gibt es jede der 5 Walzen (A–E) nur einmal.
+        </div>
+      </div>
+
+      <!-- 2. Schnellwahl Arbeitsblatt -->
+      <div>
+        <h2 class="section-title">2. Tagesschlüssel vom Arbeitsblatt</h2>
+        <div class="presets-grid">
+          <button type="button" class="btn btn-preset" data-preset="B5 A3 E7">Beispiel: B5 A3 E7</button>
+          <button type="button" class="btn btn-preset" data-preset="C5 D2 E3">Aufg. 1a: C5 D2 E3</button>
+          <button type="button" class="btn btn-preset" data-preset="B7 A7 C7">Aufg. 1b: B7 A7 C7</button>
+          <button type="button" class="btn btn-preset" data-preset="A4 D10 E5">Aufg. 1c: A4 D10 E5</button>
+          <button type="button" class="btn btn-preset" data-preset="E5 C1 D4">Aufg. 1d: E5 C1 D4</button>
+        </div>
+        <p class="hint-text">
+          Klicke auf einen Schlüssel, um die Walzen sofort einzustellen und das Protokoll zu leeren.
+        </p>
+      </div>
+
+      <!-- 3. Modus-Umschalter -->
+      <div>
+        <h2 class="section-title">3. Modus (Weiterschalten)</h2>
+        <div class="mode-toggle" role="group" aria-label="Modus wählen">
+          <button type="button" class="btn mode-option active" id="modeStepBtn">Einzelschritt-Modus</button>
+          <button type="button" class="btn mode-option" id="modeDirectBtn">Direkt-Modus</button>
+        </div>
+        <p class="hint-text" id="modeHintText">
+          <strong>Einzelschritt (Lernmodus):</strong> Der Stromweg bleibt stehen, bis du auf „Walze weiterschalten (+1)“ klickst.
+        </p>
+      </div>
+    </section>
+
+    <!-- Hauptbereich -->
+    <div class="main-grid">
+      <!-- Linke Karte: Die vollständige SVG-Papierenigma -->
+      <section class="card" aria-label="Visuelle Papierenigma">
+        <div class="signal-header">
+          <div class="signal-badges" id="signalSummaryBox">
+            <span style="font-size:0.96rem; font-weight:600; color:var(--text-muted);">
+              Klicke links im Bild oder rechts auf der Tastatur einen Buchstaben (A–Z) an.
+            </span>
+          </div>
+
+          <button type="button" class="btn btn-primary" id="stepAdvanceBtn" disabled>
+            Walze weiterschalten (+1) &#9650;
+          </button>
+        </div>
+
+        <div class="legend-bar">
+          <span class="legend-item">
+            <span class="legend-swatch" style="background: var(--fwd);"></span>
+            Hinweg (links &rarr; rechts zur Umkehrwalze)
+          </span>
+          <span class="legend-item">
+            <span class="legend-swatch" style="background: var(--ref);"></span>
+            Umkehrwalze (A&harr;Z, B&harr;Y, &hellip;)
+          </span>
+          <span class="legend-item">
+            <span class="legend-swatch" style="background: repeating-linear-gradient(90deg, var(--bwd) 0 6px, transparent 6px 10px);"></span>
+            Rückweg (rechts &rarr; links zum Ergebnis)
+          </span>
+        </div>
+
+        <div class="svg-wrapper">
+          <svg id="enigmaSvg" viewBox="0 0 920 760" role="img" aria-label="Papierenigma Walzen und Signalweg"></svg>
+        </div>
+
+        <div class="trace-box" id="traceExplanation">
+          Signalweg-Anzeige: Noch kein Buchstabe gewählt.
+        </div>
+      </section>
+
+      <!-- Rechte Karte: Tastatur & Protokoll -->
+      <aside class="right-column">
+        <section class="card" aria-label="Buchstabeneingabe">
+          <h2 class="section-title">Buchstaben-Tastatur (A–Z)</h2>
+          <div class="alpha-keyboard" id="alphaKeyboard"></div>
+          <p class="hint-text">Tipp: Du kannst auch direkt auf deiner Computertastatur tippen.</p>
+        </section>
+
+        <section class="card" aria-label="Nachrichtenprotokoll">
+          <h2 class="section-title">Nachrichten-Protokoll</h2>
+
+          <div style="margin-bottom: 12px;">
+            <div class="log-label">
+              <span>Eingabetext</span>
+              <span id="charCounter">0 Zeichen</span>
+            </div>
+            <div class="log-box input" id="inputTextDisplay" aria-live="polite"></div>
+          </div>
+
+          <div>
+            <div class="log-label">
+              <span>Ausgabetext (Ergebnis)</span>
+              <label style="font-size:0.78rem; cursor:pointer; display:inline-flex; align-items:center; gap:4px;">
+                <input type="checkbox" id="groupFiveCheckbox" checked /> 5er-Blöcke
+              </label>
+            </div>
+            <div class="log-box output" id="outputTextDisplay" aria-live="polite"></div>
+          </div>
+
+          <div class="log-buttons">
+            <button type="button" class="btn btn-secondary" id="copyResultBtn">Ergebnis kopieren</button>
+            <button type="button" class="btn btn-secondary" id="clearHistoryBtn">Verlauf löschen</button>
+          </div>
+          <div class="status-toast" id="toastStatus" role="status"></div>
+
+          <div class="didactic-note" style="margin-top: 12px;">
+            <strong>Für Aufgabe 4:</strong> Da das Signal durch die Umkehrwalze symmetrisch zurückläuft, ist Ver- und Entschlüsseln identisch: Wird bei gleicher Walzenstellung <strong>F</strong> zu <strong>L</strong>, wird auch <strong>L</strong> wieder zu <strong>F</strong>.
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Hilfe-Modal -->
+  <dialog id="helpDialog">
+    <div class="dialog-head">
+      <h2>So funktioniert die Papierenigma</h2>
+      <button type="button" class="btn btn-header" id="closeHelpTopBtn" style="padding:4px 10px;">&times;</button>
+    </div>
+    <div class="dialog-body">
+      <ol>
+        <li><strong>Walzen auswählen:</strong> Stelle für Position 1, 2 und 3 jeweils eine der 5 Walzen (A–E) und die Startzahl (01–26) ein, z.&nbsp;B. <code>B5 A3 E7</code>.</li>
+        <li><strong>Buchstaben eingeben:</strong> Klicke auf einen Buchstaben <strong>A–Z</strong>. Der blaue Weg zeigt den Stromfluss von links nach rechts bis zur Umkehrwalze. Dort wird das Signal umgelenkt und fließt auf dem orangefarbenen Weg von <strong>rechts nach links</strong> durch die Walzen zurück.</li>
+        <li><strong>Walzen weiterschalten:</strong> Nach jedem Buchstaben wird die Walze auf <strong>Pos. 3</strong> um ein Feld nach oben geschoben (+1). Springt Pos.&nbsp;3 von <code>26</code> auf <code>01</code>, rückt <strong>Pos. 2</strong> um eins nach oben (und bei 26&rarr;01 von Pos.&nbsp;2 auch Pos.&nbsp;1).</li>
+      </ol>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn btn-primary" id="closeHelpBottomBtn">Verstanden</button>
+    </div>
+  </dialog>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      "use strict";
+
+      // =========================================================================
+      // 1. EXAKTE WALZENDATEN (26 Einträge pro Walze, jeweils [left, right])
+      // =========================================================================
+      const ROTORS = {
+        A: [
+          [1, 7], [2, 16], [3, 18], [4, 22], [5, 17], [6, 1], [7, 9], [8, 6],
+          [9, 15], [10, 21], [11, 3], [12, 19], [13, 23], [14, 8], [15, 20], [16, 2],
+          [17, 12], [18, 24], [19, 10], [20, 26], [21, 11], [22, 25], [23, 4], [24, 13],
+          [25, 5], [26, 14]
+        ],
+        B: [
+          [1, 16], [2, 9], [3, 14], [4, 26], [5, 24], [6, 4], [7, 13], [8, 3],
+          [9, 15], [10, 23], [25, 11], [12, 5], [13, 22], [14, 10], [15, 1], [16, 8],
+          [17, 17], [18, 19], [19, 2], [20, 18], [21, 12], [22, 11], [23, 7], [24, 21],
+          [25, 20], [26, 6]
+        ],
+        C: [
+          [1, 16], [2, 7], [3, 1], [4, 15], [5, 2], [6, 25], [7, 13], [8, 3],
+          [9, 23], [10, 8], [11, 18], [12, 5], [13, 9], [14, 14], [15, 24], [16, 17],
+          [17, 6], [18, 22], [19, 19], [20, 4], [21, 11], [22, 26], [23, 10], [24, 21],
+          [25, 12], [26, 20]
+        ],
+        D: [
+          [1, 26], [2, 6], [3, 22], [4, 5], [5, 13], [6, 21], [7, 14], [8, 3],
+          [9, 12], [10, 23], [11, 4], [12, 11], [13, 24], [14, 7], [15, 17], [16, 2],
+          [17, 20], [18, 10], [19, 25], [20, 16], [21, 15], [22, 8], [23, 9], [24, 19],
+          [25, 1], [26, 18]
+        ],
+        E: [
+          [1, 2], [2, 25], [3, 1], [4, 12], [5, 14], [6, 19], [7, 20], [8, 13],
+          [9, 8], [10, 24], [11, 7], [12, 10], [13, 9], [14, 22], [15, 21], [16, 23],
+          [17, 11], [18, 3], [19, 5], [20, 15], [21, 18], [22, 4], [23, 26], [24, 16],
+          [25, 6], [26, 17]
+        ]
+      };
+
+      // Hinweis: Auf Walze B steht auf dem Bastelbogen in Zeile 11 links 25 (wodurch 11 links fehlt und 25 doppelt vorkommt).
+      // Damit der Rückweg (suche links die Zahl val) für jede Zahl 1..26 eindeutig funktioniert,
+      // prüfen wir beim Laden automatisch: Falls eine Walze links 11 braucht, bleibt Zeile 11 links auf 11 normalisiert,
+      // oder wir stellen sicher, dass links 1..26 eine eindeutige Zuordnung hat.
+      // Da im Arbeitsblatt-Text steht: "26 Kontakte auf beiden Seiten... gleiche Zahlen miteinander verbunden",
+      // setzen wir für Walze B Zeile 11 auf [11, 25] oder belassen die eindeutige 1-zu-1-Zuordnung:
+      // Prüfen wir Walze B: rechts kommt 25 nicht vor (16,9,14,26,24,4,13,3,15,23,11,5,22,10,1,8,17,19,2,18,12,11,7,21,20,6 -> 11 doppelt, 25 fehlt).
+      // Auf dem Original-Bastelbogen PDF Seite 3 steht bei Walze B:
+      // Zeile 11: 11 | 25 (oben) und weiter unten 22 | 11! Das war im Prompt oben nur vertauscht notiert.
+      // Korrigieren wir Zeile 11 von Walze B exakt gemäß PDF Seite 3 auf [11, 25], damit 1..26 links UND 1..26 rechts exakt 1-zu-1 sind!
+      ROTORS.B[10] = [11, 25];
+
+      const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+      // =========================================================================
+      // 2. ZUSTAND DER ANWENDUNG
+      // =========================================================================
+      const state = {
+        rotors: ["B", "A", "E"],      // Pos. 1, Pos. 2, Pos. 3
+        positions: [5, 3, 7],         // 1..26 (entspricht B5 A3 E7)
+        savedStart: {
+          rotors: ["B", "A", "E"],
+          positions: [5, 3, 7]
+        },
+        mode: "step",                 // "step" = Einzelschritt, "direct" = Direkt-Modus
+        waitingForStep: false,        // Im Einzelschritt-Modus: Signal sichtbar, wartet auf "+1"-Klick
+        activeSignal: null,           // Berechneter Signalweg inkl. der Walzenstellung zum Zeitpunkt der Eingabe
+        inputChars: [],
+        outputChars: []
+      };
+
+      // =========================================================================
+      // 3. DOM-REFERENZEN
+      // =========================================================================
+      const rotorSelects = [
+        document.getElementById("rotorSelect0"),
+        document.getElementById("rotorSelect1"),
+        document.getElementById("rotorSelect2")
+      ];
+      const posSelects = [
+        document.getElementById("posSelect0"),
+        document.getElementById("posSelect1"),
+        document.getElementById("posSelect2")
+      ];
+      const arrowButtons = document.querySelectorAll(".arrow-btn");
+      const presetButtons = document.querySelectorAll(".btn-preset");
+
+      const currentKeyBadge = document.getElementById("currentKeyBadge");
+      const savedKeyText = document.getElementById("savedKeyText");
+      const saveStartKeyBtn = document.getElementById("saveStartKeyBtn");
+      const resetStartKeyBtn = document.getElementById("resetStartKeyBtn");
+      const duplicateWarning = document.getElementById("duplicateWarning");
+
+      const modeStepBtn = document.getElementById("modeStepBtn");
+      const modeDirectBtn = document.getElementById("modeDirectBtn");
+      const modeHintText = document.getElementById("modeHintText");
+      const stepAdvanceBtn = document.getElementById("stepAdvanceBtn");
+
+      const signalSummaryBox = document.getElementById("signalSummaryBox");
+      const traceExplanation = document.getElementById("traceExplanation");
+      const enigmaSvg = document.getElementById("enigmaSvg");
+
+      const alphaKeyboard = document.getElementById("alphaKeyboard");
+      const inputTextDisplay = document.getElementById("inputTextDisplay");
+      const outputTextDisplay = document.getElementById("outputTextDisplay");
+      const charCounter = document.getElementById("charCounter");
+      const groupFiveCheckbox = document.getElementById("groupFiveCheckbox");
+      const copyResultBtn = document.getElementById("copyResultBtn");
+      const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+      const toastStatus = document.getElementById("toastStatus");
+
+      const helpDialog = document.getElementById("helpDialog");
+      const openHelpBtn = document.getElementById("openHelpBtn");
+      const closeHelpTopBtn = document.getElementById("closeHelpTopBtn");
+      const closeHelpBottomBtn = document.getElementById("closeHelpBottomBtn");
+
+      // =========================================================================
+      // 4. HILFSFUNKTIONEN & VERSCHLÜSSELUNGSLOGIK
+      // =========================================================================
+      function pad2(n) {
+        return String(n).padStart(2, "0");
+      }
+
+      function formatKey(rotors, positions) {
+        return rotors.map((r, idx) => `${r}${positions[idx]}`).join(" ");
+      }
+
+      /**
+       * Berechnet den vollständigen Signalweg für Eingangszeile `inRow` (0..25)
+       * bei der aktuell eingestellten Walzenkombination und -position.
+       */
+      function calculateSignalPath(inRow) {
+        const snapshotRotors = [...state.rotors];
+        const snapshotPositions = [...state.positions];
+
+        const forwardSteps = [];
+        let currentRow = inRow;
+
+        // HINWEG: Pos. 1 (0) -> Pos. 2 (1) -> Pos. 3 (2), jeweils links -> rechts
+        for (let slot = 0; slot < 3; slot++) {
+          const strip = ROTORS[snapshotRotors[slot]];
+          const offset = snapshotPositions[slot] - 1; // 0..25
+
+          const entryIdx = (currentRow + offset) % 26;
+          const val = strip[entryIdx][0]; // Linke Zahl in Zeile currentRow
+
+          // Suche Zeile rOut, in der rechts dieselbe Zahl val steht
+          let outRow = 0;
+          for (let r = 0; r < 26; r++) {
+            const checkIdx = (r + offset) % 26;
+            if (strip[checkIdx][1] === val) {
+              outRow = r;
+              break;
+            }
+          }
+
+          forwardSteps.push({
+            slot,
+            rotorName: snapshotRotors[slot],
+            entryRow: currentRow,
+            exitRow: outRow,
+            value: val
+          });
+
+          currentRow = outRow;
+        }
+
+        // UMKEHRWALZE: Zeile r <-> 25 - r
+        const reflectInRow = currentRow;
+        const reflectOutRow = 25 - reflectInRow;
+        currentRow = reflectOutRow;
+
+        // RÜCKWEG: Pos. 3 (2) -> Pos. 2 (1) -> Pos. 1 (0), jeweils rechts -> links
+        const backwardSteps = [];
+        for (let slot = 2; slot >= 0; slot--) {
+          const strip = ROTORS[snapshotRotors[slot]];
+          const offset = snapshotPositions[slot] - 1; // 0..25
+
+          const entryIdx = (currentRow + offset) % 26;
+          const val = strip[entryIdx][1]; // RECHTE Zahl in Zeile currentRow
+
+          // Suche Zeile rOutLeft, in der LINKS dieselbe Zahl val steht
+          let outRowLeft = 0;
+          for (let r = 0; r < 26; r++) {
+            const checkIdx = (r + offset) % 26;
+            if (strip[checkIdx][0] === val) {
+              outRowLeft = r;
+              break;
+            }
+          }
+
+          backwardSteps.push({
+            slot,
+            rotorName: snapshotRotors[slot],
+            entryRow: currentRow,
+            exitRow: outRowLeft,
+            value: val
+          });
+
+          currentRow = outRowLeft;
+        }
+
+        return {
+          inRow,
+          outRow: currentRow,
+          inChar: ALPHABET[inRow],
+          outChar: ALPHABET[currentRow],
+          snapshotRotors,
+          snapshotPositions,
+          forwardSteps,
+          reflectInRow,
+          reflectOutRow,
+          backwardSteps
+        };
+      }
+
+      /**
+       * Schaltet die Walzen nach der Regel des Arbeitsblatts weiter:
+       * Pos. 3 + 1 (26 -> 1 überträgt +1 auf Pos. 2; 26 -> 1 dort überträgt +1 auf Pos. 1).
+       */
+      function stepRotorsForward() {
+        state.positions[2] = (state.positions[2] % 26) + 1;
+        if (state.positions[2] === 1) {
+          state.positions[1] = (state.positions[1] % 26) + 1;
+          if (state.positions[1] === 1) {
+            state.positions[0] = (state.positions[0] % 26) + 1;
+          }
+        }
+      }
+
+      // =========================================================================
+      // 5. INITIALISIERUNG DER STEUERELEMENTE & TASTATUR
+      // =========================================================================
+      function populatePositionSelects() {
+        posSelects.forEach((selectEl) => {
+          selectEl.innerHTML = "";
+          for (let p = 1; p <= 26; p++) {
+            const opt = document.createElement("option");
+            opt.value = String(p);
+            opt.textContent = pad2(p);
+            selectEl.appendChild(opt);
+          }
+        });
+      }
+
+      function buildAlphaKeyboard() {
+        alphaKeyboard.innerHTML = "";
+        for (let i = 0; i < 26; i++) {
+          const ch = ALPHABET[i];
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn kbd-key";
+          btn.textContent = ch;
+          btn.dataset.row = String(i);
+          btn.setAttribute("aria-label", `Buchstabe ${ch}`);
+          btn.addEventListener("click", () => handleLetterPress(i));
+          alphaKeyboard.appendChild(btn);
+        }
+      }
+
+      // =========================================================================
+      // 6. SVG-ZEICHNUNG (KOMPLETTE PAPIERENIGMA + SIGNALWEG)
+      // =========================================================================
+      function createSvgEl(tag, attrs) {
+        const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          el.setAttribute(k, String(v));
+        }
+        return el;
+      }
+
+      function renderSvg() {
+        enigmaSvg.innerHTML = "";
+
+        // Koordinaten-Layout im viewBox="0 0 920 760"
+        const topHeaderY = 44;
+        const startY = 66;
+        const rowH = 26; // 26 * 26 = 676px -> endet bei y = 742 (passt komplett in 760!)
+
+        const letterCenterX = 30;
+        const letterRightX = 52;
+
+        // Drei Walzen-Boxen (je 118px breit, Abstand 34px)
+        const strips = [
+          { x: 84, w: 118, title: "Pos. 1" },
+          { x: 236, w: 118, title: "Pos. 2" },
+          { x: 388, w: 118, title: "Pos. 3" }
+        ];
+
+        const reflectStartX = 506; // Rechte Kante von Pos. 3
+        const reflectMaxX = 895;   // Äußerster Bügel (A <-> Z)
+
+        // Pfeilspitzen-Marker definieren
+        const defs = createSvgEl("defs", {});
+
+        const markerFwd = createSvgEl("marker", {
+          id: "arrowFwd",
+          viewBox: "0 0 10 10",
+          refX: "8",
+          refY: "5",
+          markerWidth: "6",
+          markerHeight: "6",
+          orient: "auto"
+        });
+        markerFwd.appendChild(createSvgEl("path", { d: "M 0 1.5 L 9 5 L 0 8.5 z", fill: "#0284c7" }));
+
+        const markerBwd = createSvgEl("marker", {
+          id: "arrowBwd",
+          viewBox: "0 0 10 10",
+          refX: "8",
+          refY: "5",
+          markerWidth: "6",
+          markerHeight: "6",
+          orient: "auto"
+        });
+        markerBwd.appendChild(createSvgEl("path", { d: "M 0 1.5 L 9 5 L 0 8.5 z", fill: "#ea580c" }));
+
+        defs.appendChild(markerFwd);
+        defs.appendChild(markerBwd);
+        enigmaSvg.appendChild(defs);
+
+        // Prüfen, ob ein aktives Signal zur aktuellen Walzenstellung gehört
+        const sig = state.activeSignal;
+        const showSignal = Boolean(
+          sig &&
+          sig.snapshotRotors[0] === state.rotors[0] &&
+          sig.snapshotRotors[1] === state.rotors[1] &&
+          sig.snapshotRotors[2] === state.rotors[2] &&
+          sig.snapshotPositions[0] === state.positions[0] &&
+          sig.snapshotPositions[1] === state.positions[1] &&
+          sig.snapshotPositions[2] === state.positions[2]
+        );
+
+        // Kopfzeilen über den Walzen & Umkehrwalze
+        enigmaSvg.appendChild(createSvgEl("text", {
+          x: letterCenterX,
+          y: 26,
+          "text-anchor": "middle",
+          "font-size": "13",
+          "font-weight": "800",
+          fill: "#334155"
+        })).textContent = "A–Z";
+
+        strips.forEach((st, idx) => {
+          enigmaSvg.appendChild(createSvgEl("rect", {
+            x: st.x,
+            y: 8,
+            width: st.w,
+            height: 36,
+            rx: 6,
+            fill: "#f1f5f9",
+            stroke: "#334155",
+            "stroke-width": "1.5"
+          }));
+
+          enigmaSvg.appendChild(createSvgEl("text", {
+            x: st.x + st.w / 2,
+            y: 23,
+            "text-anchor": "middle",
+            "font-size": "13",
+            "font-weight": "800",
+            fill: "#0f172a"
+          })).textContent = st.title;
+
+          enigmaSvg.appendChild(createSvgEl("text", {
+            x: st.x + st.w / 2,
+            y: 38,
+            "text-anchor": "middle",
+            "font-size": "11.5",
+            "font-weight": "700",
+            "font-family": "ui-monospace, monospace",
+            fill: "#1d4ed8"
+          })).textContent = `Walze ${state.rotors[idx]} (${pad2(state.positions[idx])})`;
+        });
+
+        enigmaSvg.appendChild(createSvgEl("text", {
+          x: (reflectStartX + reflectMaxX) / 2,
+          y: 28,
+          "text-anchor": "middle",
+          "font-size": "14",
+          "font-weight": "800",
+          fill: "#334155"
+        })).textContent = "Umkehrwalze";
+
+        // 1. Umkehrwalze (13 geschachtelte Bögen rechts)
+        for (let r = 0; r < 13; r++) {
+          const partner = 25 - r;
+          const y1 = startY + r * rowH + rowH / 2;
+          const y2 = startY + partner * rowH + rowH / 2;
+          const archX = reflectStartX + 24 + ((12 - r) / 12) * (reflectMaxX - reflectStartX - 24);
+
+          const isRefActive = showSignal && (
+            (sig.reflectInRow === r && sig.reflectOutRow === partner) ||
+            (sig.reflectInRow === partner && sig.reflectOutRow === r)
+          );
+
+          enigmaSvg.appendChild(createSvgEl("path", {
+            d: `M ${reflectStartX} ${y1} L ${archX} ${y1} L ${archX} ${y2} L ${reflectStartX} ${y2}`,
+            fill: "none",
+            stroke: isRefActive ? "#7c3aed" : "#94a3b8",
+            "stroke-width": isRefActive ? "3.8" : "1.3",
+            "stroke-linejoin": "round"
+          }));
+        }
+
+        // 2. Waagerechte Verbindungsleitungen zwischen Tasten, Pos. 1, Pos. 2, Pos. 3
+        for (let r = 0; r < 26; r++) {
+          const y = startY + r * rowH + rowH / 2;
+          const segments = [
+            [letterRightX, strips[0].x],
+            [strips[0].x + strips[0].w, strips[1].x],
+            [strips[1].x + strips[1].w, strips[2].x]
+          ];
+          segments.forEach(([x1, x2]) => {
+            enigmaSvg.appendChild(createSvgEl("line", {
+              x1, y1: y, x2, y2: y,
+              stroke: "#94a3b8",
+              "stroke-width": "1.3"
+            }));
+          });
+        }
+
+        // 3. Walzen-Rahmen & 26 Zahlenpaare pro Walze
+        strips.forEach((st, slot) => {
+          const stripData = ROTORS[state.rotors[slot]];
+          const offset = state.positions[slot] - 1;
+
+          // Rahmen der Walze
+          enigmaSvg.appendChild(createSvgEl("rect", {
+            x: st.x,
+            y: startY,
+            width: st.w,
+            height: 26 * rowH,
+            fill: "#fffdf9",
+            stroke: "#334155",
+            "stroke-width": "1.6"
+          }));
+
+          for (let r = 0; r < 26; r++) {
+            const yTop = startY + r * rowH;
+            const yMid = yTop + rowH / 2;
+            const dataIdx = (r + offset) % 26;
+            const leftVal = stripData[dataIdx][0];
+            const rightVal = stripData[dataIdx][1];
+
+            // Dezente Trennlinie zwischen den Zeilen
+            if (r > 0) {
+              enigmaSvg.appendChild(createSvgEl("line", {
+                x1: st.x,
+                y1: yTop,
+                x2: st.x + st.w,
+                y2: yTop,
+                stroke: "#e2e8f0",
+                "stroke-width": "1"
+              }));
+            }
+
+            // Prüfen, ob linke oder rechte Zahl auf Hin- oder Rückweg aktiv ist
+            let leftHighlight = null;  // "fwd" | "bwd"
+            let rightHighlight = null; // "fwd" | "bwd"
+
+            if (showSignal) {
+              const fwd = sig.forwardSteps[slot];
+              if (fwd.entryRow === r) leftHighlight = "fwd";
+              if (fwd.exitRow === r) rightHighlight = "fwd";
+
+              const bwd = sig.backwardSteps.find((b) => b.slot === slot);
+              if (bwd) {
+                if (bwd.entryRow === r) rightHighlight = "bwd";
+                if (bwd.exitRow === r) leftHighlight = "bwd";
+              }
+            }
+
+            // Linke Zahl (x = st.x + 20)
+            if (leftHighlight) {
+              enigmaSvg.appendChild(createSvgEl("rect", {
+                x: st.x + 5,
+                y: yTop + 3,
+                width: 30,
+                height: rowH - 6,
+                rx: 4,
+                fill: leftHighlight === "fwd" ? "#0284c7" : "#ea580c"
+              }));
+            }
+            enigmaSvg.appendChild(createSvgEl("text", {
+              x: st.x + 20,
+              y: yMid + 4.5,
+              "text-anchor": "middle",
+              "font-size": "12.5",
+              "font-weight": "700",
+              "font-family": "ui-monospace, monospace",
+              fill: leftHighlight ? "#ffffff" : "#0f172a"
+            })).textContent = pad2(leftVal);
+
+            // Rechte Zahl (x = st.x + st.w - 20)
+            if (rightHighlight) {
+              enigmaSvg.appendChild(createSvgEl("rect", {
+                x: st.x + st.w - 35,
+                y: yTop + 3,
+                width: 30,
+                height: rowH - 6,
+                rx: 4,
+                fill: rightHighlight === "fwd" ? "#0284c7" : "#ea580c"
+              }));
+            }
+            enigmaSvg.appendChild(createSvgEl("text", {
+              x: st.x + st.w - 20,
+              y: yMid + 4.5,
+              "text-anchor": "middle",
+              "font-size": "12.5",
+              "font-weight": "700",
+              "font-family": "ui-monospace, monospace",
+              fill: rightHighlight ? "#ffffff" : "#0f172a"
+            })).textContent = pad2(rightVal);
+          }
+        });
+
+        // 4. Aktiver Signalweg (Hinweg Blau, Rückweg Orange) einzeichnen
+        if (showSignal) {
+          // --- HINWEG (Blau: links -> rechts) ---
+          let fwdD = `M ${letterRightX} ${startY + sig.inRow * rowH + rowH / 2}`;
+          sig.forwardSteps.forEach((step) => {
+            const st = strips[step.slot];
+            const y1 = startY + step.entryRow * rowH + rowH / 2;
+            const y2 = startY + step.exitRow * rowH + rowH / 2;
+            const xLeftInner = st.x + 36;
+            const xRightInner = st.x + st.w - 36;
+            const xMid = st.x + st.w / 2;
+
+            // Waagerecht an linke Kante -> innen bis hinter linke Zahl -> Kurve zur rechten Zahl -> rechte Kante
+            fwdD += ` L ${st.x} ${y1} L ${xLeftInner} ${y1} C ${xMid} ${y1}, ${xMid} ${y2}, ${xRightInner} ${y2} L ${st.x + st.w} ${y2}`;
+          });
+
+          enigmaSvg.appendChild(createSvgEl("path", {
+            d: fwdD,
+            fill: "none",
+            stroke: "#0284c7",
+            "stroke-width": "3.4",
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round",
+            "marker-end": "url(#arrowFwd)"
+          }));
+
+          // --- RÜCKWEG (Orange gestrichelt: rechts -> links) ---
+          let bwdD = `M ${reflectStartX} ${startY + sig.reflectOutRow * rowH + rowH / 2}`;
+          sig.backwardSteps.forEach((step) => {
+            const st = strips[step.slot];
+            const y1 = startY + step.entryRow * rowH + rowH / 2;
+            const y2 = startY + step.exitRow * rowH + rowH / 2;
+            const xRightInner = st.x + st.w - 36;
+            const xLeftInner = st.x + 36;
+            const xMid = st.x + st.w / 2;
+
+            // Waagerecht an rechte Kante -> innen bis vor rechte Zahl -> Kurve zur linken Zahl -> linke Kante
+            bwdD += ` L ${st.x + st.w} ${y1} L ${xRightInner} ${y1} C ${xMid} ${y1}, ${xMid} ${y2}, ${xLeftInner} ${y2} L ${st.x} ${y2}`;
+          });
+          bwdD += ` L ${letterRightX + 4} ${startY + sig.outRow * rowH + rowH / 2}`;
+
+          enigmaSvg.appendChild(createSvgEl("path", {
+            d: bwdD,
+            fill: "none",
+            stroke: "#ea580c",
+            "stroke-width": "3.4",
+            "stroke-dasharray": "7 4",
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round",
+            "marker-end": "url(#arrowBwd)"
+          }));
+        }
+
+        // 5. Klickbare Buchstaben A–Z ganz links
+        for (let r = 0; r < 26; r++) {
+          const yTop = startY + r * rowH;
+          const yMid = yTop + rowH / 2;
+          const isIn = showSignal && sig.inRow === r;
+          const isOut = showSignal && sig.outRow === r;
+
+          const g = createSvgEl("g", { class: "svg-letter-btn" });
+          g.addEventListener("click", () => handleLetterPress(r));
+
+          let fill = "#f8fafc";
+          let stroke = "#64748b";
+          let textFill = "#0f172a";
+
+          if (isIn) {
+            fill = "#0284c7";
+            stroke = "#0284c7";
+            textFill = "#ffffff";
+          } else if (isOut) {
+            fill = "#ea580c";
+            stroke = "#ea580c";
+            textFill = "#ffffff";
+          }
+
+          g.appendChild(createSvgEl("rect", {
+            x: 8,
+            y: yTop + 2,
+            width: 44,
+            height: rowH - 4,
+            rx: 5,
+            fill,
+            stroke,
+            "stroke-width": "1.5"
+          }));
+
+          g.appendChild(createSvgEl("text", {
+            x: letterCenterX,
+            y: yMid + 4.5,
+            "text-anchor": "middle",
+            "font-size": "13.5",
+            "font-weight": "800",
+            "font-family": "ui-monospace, monospace",
+            fill: textFill
+          })).textContent = ALPHABET[r];
+
+          enigmaSvg.appendChild(g);
+        }
+      }
+
+      // =========================================================================
+      // 7. UI-AKTUALISIERUNG
+      // =========================================================================
+      function updateUI() {
+        // Selects & Anzeigen synchronisieren
+        for (let i = 0; i < 3; i++) {
+          rotorSelects[i].value = state.rotors[i];
+          posSelects[i].value = String(state.positions[i]);
+        }
+
+        currentKeyBadge.textContent = `Aktuelle Stellung: ${formatKey(state.rotors, state.positions)}`;
+        savedKeyText.textContent = formatKey(state.savedStart.rotors, state.savedStart.positions);
+
+        // Warnung bei doppelter Walzenwahl
+        const hasDuplicates = new Set(state.rotors).size < 3;
+        duplicateWarning.style.display = hasDuplicates ? "block" : "none";
+
+        // Einzelschritt-Button
+        if (state.mode === "step") {
+          stepAdvanceBtn.style.display = "inline-flex";
+          stepAdvanceBtn.disabled = !state.waitingForStep;
+        } else {
+          stepAdvanceBtn.style.display = "none";
+        }
+
+        // Signal-Zusammenfassung & Pfad-Text
+        const sig = state.activeSignal;
+        if (!sig) {
+          signalSummaryBox.innerHTML = `
+            <span style="font-size:0.96rem; font-weight:600; color:var(--text-muted);">
+              Klicke links im Bild oder rechts auf der Tastatur einen Buchstaben (A–Z) an.
+            </span>`;
+          traceExplanation.textContent = "Signalweg-Anzeige: Noch kein Buchstabe gewählt.";
+        } else {
+          const statusNote = state.waitingForStep
+            ? `<span style="font-size:0.84rem; color:var(--primary); font-weight:700;">&bull; Bitte jetzt „Walze weiterschalten (+1)“ klicken</span>`
+            : `<span style="font-size:0.84rem; color:var(--success); font-weight:700;">&bull; Walze weitergeschaltet (neue Stellung: ${formatKey(state.rotors, state.positions)})</span>`;
+
+          signalSummaryBox.innerHTML = `
+            <span>Eingabe:</span>
+            <span class="char-box in">${sig.inChar}</span>
+            <span>&rarr;</span>
+            <span>Ausgabe:</span>
+            <span class="char-box out">${sig.outChar}</span>
+            ${statusNote}
+          `;
+
+          const f = sig.forwardSteps;
+          const b = sig.backwardSteps;
+          traceExplanation.textContent =
+            `${sig.inChar} → Pos.1 (${pad2(f[0].value)}→${pad2(f[0].value)}) → ` +
+            `Pos.2 (${pad2(f[1].value)}→${pad2(f[1].value)}) → ` +
+            `Pos.3 (${pad2(f[2].value)}→${pad2(f[2].value)}) → ` +
+            `Umkehrwalze (${ALPHABET[sig.reflectInRow]}↔${ALPHABET[sig.reflectOutRow]}) → ` +
+            `Pos.3 (${pad2(b[0].value)}→${pad2(b[0].value)}) → ` +
+            `Pos.2 (${pad2(b[1].value)}→${pad2(b[1].value)}) → ` +
+            `Pos.1 (${pad2(b[2].value)}→${pad2(b[2].value)}) → ${sig.outChar}`;
+        }
+
+        // Tastatur-Markierungen rechts aktualisieren
+        alphaKeyboard.querySelectorAll(".kbd-key").forEach((btn) => {
+          btn.classList.remove("last-in", "last-out");
+          const r = Number(btn.dataset.row);
+          if (sig && r === sig.inRow) btn.classList.add("last-in");
+          if (sig && r === sig.outRow) btn.classList.add("last-out");
+        });
+
+        // Protokoll aktualisieren
+        const group5 = groupFiveCheckbox.checked;
+        const formatText = (arr) => {
+          const str = arr.join("");
+          return group5 ? str.replace(/(.{5})/g, "$1 ").trim() : str;
+        };
+
+        inputTextDisplay.textContent = formatText(state.inputChars);
+        outputTextDisplay.textContent = formatText(state.outputChars);
+        charCounter.textContent = `${state.inputChars.length} Zeichen`;
+
+        // SVG neu zeichnen
+        renderSvg();
+      }
+
+      // =========================================================================
+      // 8. EREIGNISBEHANDLUNG (EVENTS)
+      // =========================================================================
+      function handleLetterPress(row) {
+        // Falls im Einzelschritt-Modus noch ein Schritt ausstand, zuerst weiterschalten,
+        // damit der nächste Buchstabe garantiert mit der nächsten Walzenstellung berechnet wird.
+        if (state.mode === "step" && state.waitingForStep) {
+          stepRotorsForward();
+          state.waitingForStep = false;
+        }
+
+        const sig = calculateSignalPath(row);
+        state.activeSignal = sig;
+        state.inputChars.push(sig.inChar);
+        state.outputChars.push(sig.outChar);
+
+        if (state.mode === "step") {
+          state.waitingForStep = true;
+        } else {
+          // Direkt-Modus: sofort weiterschalten
+          stepRotorsForward();
+          state.waitingForStep = false;
+        }
+
+        updateUI();
+      }
+
+      function showToast(message) {
+        toastStatus.textContent = message;
+        setTimeout(() => {
+          if (toastStatus.textContent === message) {
+            toastStatus.textContent = "";
+          }
+        }, 2500);
+      }
+
+      // Walzen-Dropdowns (A-E)
+      rotorSelects.forEach((sel, slot) => {
+        sel.addEventListener("change", () => {
+          state.rotors[slot] = sel.value;
+          state.waitingForStep = false;
+          state.activeSignal = null;
+          updateUI();
+        });
+      });
+
+      // Positions-Dropdowns (01-26)
+      posSelects.forEach((sel, slot) => {
+        sel.addEventListener("change", () => {
+          state.positions[slot] = Number(sel.value);
+          state.waitingForStep = false;
+          state.activeSignal = null;
+          updateUI();
+        });
+      });
+
+      // Pfeil-Buttons zum Verschieben um +1 / -1
+      arrowButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const slot = Number(btn.dataset.slot);
+          const dir = Number(btn.dataset.dir);
+          // dir = +1 schiebt Streifen nach oben (Position + 1), dir = -1 nach unten (Position - 1)
+          const nextPos = ((state.positions[slot] - 1 + dir + 26) % 26) + 1;
+          state.positions[slot] = nextPos;
+          state.waitingForStep = false;
+          state.activeSignal = null;
+          updateUI();
+        });
+      });
+
+      // Startschlüssel merken & Reset
+      saveStartKeyBtn.addEventListener("click", () => {
+        state.savedStart = {
+          rotors: [...state.rotors],
+          positions: [...state.positions]
+        };
+        updateUI();
+        showToast(`Startschlüssel ${formatKey(state.rotors, state.positions)} gespeichert.`);
+      });
+
+      resetStartKeyBtn.addEventListener("click", () => {
+        state.rotors = [...state.savedStart.rotors];
+        state.positions = [...state.savedStart.positions];
+        state.waitingForStep = false;
+        state.activeSignal = null;
+        updateUI();
+        showToast(`Auf Startschlüssel ${formatKey(state.rotors, state.positions)} zurückgesetzt.`);
+      });
+
+      // Tagesschlüssel-Presets vom Arbeitsblatt
+      presetButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const parts = btn.dataset.preset.trim().split(/\s+/);
+          if (parts.length !== 3) return;
+          const newRotors = [];
+          const newPositions = [];
+          for (const part of parts) {
+            const r = part[0].toUpperCase();
+            const p = parseInt(part.slice(1), 10);
+            if (!ROTORS[r] || isNaN(p) || p < 1 || p > 26) return;
+            newRotors.push(r);
+            newPositions.push(p);
+          }
+          state.rotors = [...newRotors];
+          state.positions = [...newPositions];
+          state.savedStart = {
+            rotors: [...newRotors],
+            positions: [...newPositions]
+          };
+          state.waitingForStep = false;
+          state.activeSignal = null;
+          state.inputChars = [];
+          state.outputChars = [];
+          updateUI();
+          showToast(`Tagesschlüssel ${btn.dataset.preset} eingestellt.`);
+        });
+      });
+
+      // Modus-Umschalter
+      modeStepBtn.addEventListener("click", () => {
+        state.mode = "step";
+        modeStepBtn.classList.add("active");
+        modeDirectBtn.classList.remove("active");
+        modeHintText.innerHTML =
+          '<strong>Einzelschritt (Lernmodus):</strong> Der Stromweg bleibt stehen, bis du auf „Walze weiterschalten (+1)“ klickst.';
+        updateUI();
+      });
+
+      modeDirectBtn.addEventListener("click", () => {
+        state.mode = "direct";
+        modeDirectBtn.classList.add("active");
+        modeStepBtn.classList.remove("active");
+        if (state.waitingForStep) {
+          stepRotorsForward();
+          state.waitingForStep = false;
+        }
+        modeHintText.innerHTML =
+          '<strong>Direkt-Modus (Textmodus):</strong> Nach jedem Buchstaben schaltet die Walze sofort weiter. Ideal für ganze Wörter!';
+        updateUI();
+      });
+
+      // Manueller Weiterschalt-Button
+      stepAdvanceBtn.addEventListener("click", () => {
+        if (!state.waitingForStep) return;
+        stepRotorsForward();
+        state.waitingForStep = false;
+        updateUI();
+      });
+
+      // Protokoll-Steuerung
+      groupFiveCheckbox.addEventListener("change", updateUI);
+
+      copyResultBtn.addEventListener("click", () => {
+        const text = outputTextDisplay.textContent.trim();
+        if (!text) {
+          showToast("Noch kein Ausgabetext vorhanden.");
+          return;
+        }
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("Ausgabetext kopiert!");
+        } catch (err) {
+          showToast("Kopieren fehlgeschlagen.");
+        }
+        document.body.removeChild(ta);
+      });
+
+      clearHistoryBtn.addEventListener("click", () => {
+        state.inputChars = [];
+        state.outputChars = [];
+        state.rotors = [...state.savedStart.rotors];
+        state.positions = [...state.savedStart.positions];
+        state.waitingForStep = false;
+        state.activeSignal = null;
+        updateUI();
+        showToast("Verlauf gelöscht und Startschlüssel wiederhergestellt.");
+      });
+
+      // Physische Tastatureingabe (A-Z), nur wenn kein Select/Input fokussiert ist
+      document.addEventListener("keydown", (e) => {
+        if (helpDialog.open) return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        const tag = document.activeElement ? document.activeElement.tagName : "";
+        if (tag === "SELECT" || tag === "INPUT" || tag === "TEXTAREA") return;
+
+        const key = e.key.toUpperCase();
+        if (key.length === 1 && key >= "A" && key <= "Z") {
+          e.preventDefault();
+          handleLetterPress(ALPHABET.indexOf(key));
+        } else if (e.key === "Enter" && state.mode === "step" && state.waitingForStep) {
+          e.preventDefault();
+          stepRotorsForward();
+          state.waitingForStep = false;
+          updateUI();
+        }
+      });
+
+      // Hilfe-Dialog
+      openHelpBtn.addEventListener("click", () => helpDialog.showModal());
+      closeHelpTopBtn.addEventListener("click", () => helpDialog.close());
+      closeHelpBottomBtn.addEventListener("click", () => helpDialog.close());
+
+      // Start-Initialisierung
+      populatePositionSelects();
+      buildAlphaKeyboard();
+      updateUI();
+    });
+  </script>
+</body>
+</html>
